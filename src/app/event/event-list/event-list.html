@@ -1,0 +1,658 @@
+<!-- event-list.html -->
+
+<div class="min-h-screen bg-slate-50 text-slate-900">
+
+  <!-- ========================================================= -->
+  <!-- HERO -->
+  <!-- ========================================================= -->
+  <section class="relative overflow-hidden bg-white">
+
+    <!-- Decorative background -->
+    <div class="absolute -left-32 -top-32 h-80 w-80 rounded-full bg-primary-100/60 blur-3xl"></div>
+    <div class="absolute -right-24 top-10 h-72 w-72 rounded-full bg-blue-100/70 blur-3xl"></div>
+
+    <div class="relative mx-auto max-w-7xl px-4 pb-20 pt-14 sm:px-6 lg:px-8">
+
+      <!-- Top label -->
+      <div class="mx-auto max-w-3xl text-center">
+
+        <div
+          class="mx-auto mb-5 inline-flex items-center gap-2 rounded-full border border-primary-100 bg-primary-50 px-4 py-2 text-xs font-bold uppercase tracking-wider text-primary"
+        >
+          <i class="pi pi-sparkles"></i>
+          Discover amazing events
+        </div>
+
+        <h1
+          class="text-4xl font-black tracking-tight text-slate-950 sm:text-5xl lg:text-6xl"
+        >
+          Find something
+          <span class="text-primary">worth experiencing.</span>
+        </h1>
+
+        <p class="mx-auto mt-5 max-w-2xl text-base leading-7 text-slate-500 sm:text-lg">
+          Discover concerts, conferences, workshops, festivals and unforgettable
+          experiences happening around you.
+        </p>
+      </div>
+
+      <!-- Search -->
+      <div class="mx-auto mt-9 max-w-3xl">
+        <div
+          class="rounded-2xl border border-slate-200 bg-white p-2 shadow-[0_20px_60px_rgba(15,23,42,0.12)]"
+        >
+          <p-iconfield class="block w-full">
+            <p-inputicon class="pi pi-search text-slate-400" />
+
+            <input
+              pInputText
+              type="text"
+              placeholder="Search events, cities or venues..."
+              class="w-full rounded-xl border-0 bg-white py-4 pl-11 pr-4 text-base text-slate-900 outline-none focus:ring-2 focus:ring-primary/20"
+              [ngModel]="search()"
+              (ngModelChange)="search.set($event)"
+            />
+          </p-iconfield>
+        </div>
+      </div>
+
+      <!-- Quick stats -->
+      <div class="mx-auto mt-10 grid max-w-2xl grid-cols-3 gap-3 sm:gap-6">
+
+        <div class="text-center">
+          <div class="text-xl font-black text-slate-900 sm:text-2xl">
+            100+
+          </div>
+          <div class="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
+            Events
+          </div>
+        </div>
+
+        <div class="border-x border-slate-200 text-center">
+          <div class="text-xl font-black text-slate-900 sm:text-2xl">
+            20+
+          </div>
+          <div class="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
+            Venues
+          </div>
+        </div>
+
+        <div class="text-center">
+          <div class="text-xl font-black text-slate-900 sm:text-2xl">
+            24/7
+          </div>
+          <div class="mt-1 text-xs font-medium text-slate-500 sm:text-sm">
+            Online booking
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Bottom curve -->
+    <div
+      class="absolute bottom-0 left-0 h-8 w-full rounded-t-[50%] bg-slate-50"
+    ></div>
+
+  </section>
+
+
+  <!-- ========================================================= -->
+  <!-- CONTENT -->
+  <!-- ========================================================= -->
+  <main class="mx-auto max-w-7xl px-4 pb-20 pt-10 sm:px-6 lg:px-8">
+
+    <!-- Section heading -->
+    <div class="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+
+      <div>
+        <div class="mb-2 flex items-center gap-2">
+          <span class="h-1.5 w-8 rounded-full bg-primary"></span>
+          <span class="text-xs font-bold uppercase tracking-widest text-primary">
+            Explore
+          </span>
+        </div>
+
+        <h2 class="text-2xl font-black tracking-tight text-slate-950 sm:text-3xl">
+          Upcoming events
+        </h2>
+
+        <p class="mt-1 text-sm text-slate-500">
+          Pick an event and get your ticket in just a few clicks.
+        </p>
+      </div>
+
+      <div class="text-sm font-medium text-slate-500">
+        {{ filtered().length }} event{{ filtered().length !== 1 ? 's' : '' }} found
+      </div>
+
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- CATEGORY FILTERS -->
+    <!-- ========================================================= -->
+    <div
+      class="mb-8 overflow-x-auto rounded-2xl border border-slate-200 bg-white p-2 shadow-sm"
+    >
+      <div class="flex min-w-max gap-2">
+
+        <p-button
+          label="All Events"
+          size="small"
+          rounded
+          [outlined]="category() !== null"
+          [severity]="category() === null ? 'primary' : 'secondary'"
+          (onClick)="category.set(null)"
+        />
+
+        @for (cat of categories(); track cat) {
+          <p-button
+            [label]="cat"
+            size="small"
+            rounded
+            [outlined]="category() !== cat"
+            [severity]="category() === cat ? 'primary' : 'secondary'"
+            (onClick)="category.set(cat)"
+          />
+        }
+
+      </div>
+    </div>
+
+
+    <!-- ========================================================= -->
+    <!-- ERROR -->
+    <!-- ========================================================= -->
+    @if (error()) {
+      <div class="mb-8 rounded-2xl border border-red-200 bg-red-50 p-4">
+        <div class="flex items-center gap-3 text-red-700">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-white">
+            <i class="pi pi-exclamation-triangle"></i>
+          </div>
+
+          <div>
+            <p class="font-bold">Unable to load events</p>
+            <p class="text-sm text-red-600">
+              Please refresh the page and try again.
+            </p>
+          </div>
+        </div>
+      </div>
+    }
+
+
+    <!-- ========================================================= -->
+    <!-- EVENTS -->
+    <!-- ========================================================= -->
+    <div class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
+
+      <!-- Loading skeleton -->
+      @if (loading()) {
+
+        @for (s of skeletons; track $index) {
+
+          <div
+            class="overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm"
+          >
+
+            <p-skeleton
+              height="220px"
+              borderRadius="0"
+            />
+
+            <div class="space-y-4 p-5">
+
+              <p-skeleton width="30%" height="0.9rem" />
+              <p-skeleton width="85%" height="1.4rem" />
+              <p-skeleton width="55%" height="0.9rem" />
+              <p-skeleton width="100%" height="2.5rem" />
+
+              <div class="flex justify-between pt-2">
+                <p-skeleton width="25%" height="1.2rem" />
+                <p-skeleton width="30%" height="2rem" />
+              </div>
+
+            </div>
+
+          </div>
+
+        }
+
+      } @else {
+
+        @for (ev of filtered(); track ev.id) {
+
+          <!-- ================================================= -->
+          <!-- EVENT CARD -->
+          <!-- ================================================= -->
+          <article
+            class="group flex flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-sm transition-all duration-300 hover:-translate-y-1 hover:border-primary-200 hover:shadow-xl"
+          >
+
+            <!-- Image -->
+            <div class="relative aspect-video overflow-hidden bg-slate-100">
+
+              <img
+                [src]="ev.img_prinicipal_url"
+                [alt]="ev.name"
+                loading="lazy"
+                class="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              />
+
+              <!-- Image overlay -->
+              <div
+                class="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent"
+              ></div>
+
+              <!-- Date -->
+              <div
+                class="absolute left-4 top-4 flex min-w-[54px] flex-col items-center rounded-2xl bg-white px-3 py-2 shadow-lg"
+              >
+                <span
+                  class="text-xl font-black leading-none text-slate-900"
+                >
+                  {{ ev.start_date | date:'d' }}
+                </span>
+
+                <span
+                  class="mt-1 text-[10px] font-black uppercase tracking-widest text-primary"
+                >
+                  {{ ev.start_date | date:'MMM' }}
+                </span>
+              </div>
+
+              <!-- Online -->
+              @if (ev.is_online) {
+                <div
+                  class="absolute right-4 top-4 inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-xs font-bold text-emerald-600 shadow-lg"
+                >
+                  <i class="pi pi-video text-xs"></i>
+                  Online
+                </div>
+              }
+
+              <!-- Category -->
+              <div class="absolute bottom-4 left-4">
+                <span
+                  class="rounded-full bg-white/95 px-3 py-1.5 text-xs font-bold text-slate-800 shadow-sm backdrop-blur-sm"
+                >
+                  {{ ev.event_cat }}
+                </span>
+              </div>
+
+            </div>
+
+
+            <!-- Body -->
+            <div class="flex flex-1 flex-col p-5">
+
+              <h3
+                class="line-clamp-2 text-lg font-black leading-snug text-slate-950 transition-colors group-hover:text-primary"
+              >
+                {{ ev.name }}
+              </h3>
+
+
+              <!-- Meta -->
+              <div class="mt-4 space-y-2.5">
+
+                <div class="flex items-center gap-2 text-sm text-slate-500">
+                  <i class="pi pi-map-marker w-4 text-primary"></i>
+                  <span class="truncate font-medium">
+                    {{ ev.lieux }}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 text-sm text-slate-500">
+                  <i class="pi pi-calendar w-4 text-primary"></i>
+                  <span class="font-medium">
+                    {{ ev.start_date | date:'EEE, d MMM yyyy' }}
+                  </span>
+                </div>
+
+                <div class="flex items-center gap-2 text-sm text-slate-500">
+                  <i class="pi pi-clock w-4 text-primary"></i>
+                  <span class="font-medium">
+                    {{ ev.start_date | date:'HH:mm' }}
+                    –
+                    {{ ev.end_date | date:'HH:mm' }}
+                  </span>
+                </div>
+
+              </div>
+
+
+              <!-- Description -->
+              <p
+                class="mt-4 line-clamp-2 text-sm leading-6 text-slate-500"
+              >
+                {{ ev.description }}
+              </p>
+
+
+              <!-- Details -->
+              <button
+                type="button"
+                (click)="openDetails(ev)"
+                class="mt-4 inline-flex w-fit items-center gap-1 text-sm font-bold text-primary transition hover:gap-2 hover:underline"
+              >
+                View details
+                <i class="pi pi-arrow-right text-xs"></i>
+              </button>
+
+            </div>
+
+
+            <!-- Footer -->
+            <div
+              class="flex items-center justify-between border-t border-slate-100 bg-slate-50/70 px-5 py-4"
+            >
+
+              <!-- Price -->
+              <div>
+
+                @if (ev.is_free) {
+
+                  <div class="flex items-center gap-2">
+                    <span
+                      class="rounded-lg bg-emerald-100 px-2.5 py-1 text-sm font-black text-emerald-700"
+                    >
+                      Free
+                    </span>
+                  </div>
+
+                } @else {
+
+                  <div>
+                    <span
+                      class="block text-[10px] font-bold uppercase tracking-wider text-slate-400"
+                    >
+                      Starting from
+                    </span>
+
+                    <span class="text-lg font-black text-slate-950">
+                      {{ ev.min_price | number:'1.0-0' }}
+                      <span class="text-xs font-bold text-slate-500">
+                        FCFA
+                      </span>
+                    </span>
+                  </div>
+
+                }
+
+              </div>
+
+
+              <!-- CTA -->
+              <button
+                pButton
+                label="Get ticket"
+                icon="pi pi-ticket"
+                size="small"
+                [routerLink]="['/checkout', ev.id]"> Get ticket </button>
+
+            </div>
+
+          </article>
+
+        } @empty {
+
+          <!-- ================================================= -->
+          <!-- EMPTY STATE -->
+          <!-- ================================================= -->
+          <div class="col-span-full">
+
+            <div
+              class="mx-auto max-w-lg rounded-3xl border border-slate-200 bg-white px-6 py-14 text-center shadow-sm"
+            >
+
+              <div
+                class="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-slate-100 text-slate-400"
+              >
+                <i class="pi pi-calendar-times text-2xl"></i>
+              </div>
+
+              <h3 class="mt-5 text-xl font-black text-slate-950">
+                No events found
+              </h3>
+
+              <p class="mx-auto mt-2 max-w-sm text-sm leading-6 text-slate-500">
+                We couldn't find any events matching your search or selected
+                category.
+              </p>
+
+              <button pButton
+                label="Clear filters"
+                icon="pi pi-refresh"
+                severity="secondary"
+                size="small"
+                class="mt-5"
+                (onClick)="search.set(''); category.set(null)"
+              >Clear filters </button>
+
+            </div>
+
+          </div>
+
+        }
+
+      }
+
+    </div>
+
+  </main>
+
+</div>
+
+
+
+
+<!-- ============================================================= -->
+<!-- EVENT DETAILS DIALOG -->
+<!-- ============================================================= -->
+
+<p-dialog
+  [(visible)]="dialogVisible"
+  [modal]="true"
+  [dismissableMask]="true"
+  styleClass="w-full max-w-xl overflow-hidden rounded-3xl"
+  [header]="selected()?.name ?? 'Event Details'"
+>
+
+  @if (selected(); as ev) {
+
+    <div class="space-y-5 pt-2">
+
+      <!-- Image -->
+      <div
+        class="relative aspect-video overflow-hidden rounded-2xl bg-slate-100"
+      >
+        <img
+          [src]="ev.img_prinicipal_url"
+          [alt]="ev.name"
+          class="h-full w-full object-cover"
+        />
+      </div>
+
+
+      <!-- Tags -->
+      <div class="flex flex-wrap items-center gap-2">
+
+        <span
+          class="rounded-full bg-primary-50 px-3 py-1.5 text-xs font-bold text-primary"
+        >
+          {{ ev.event_cat }}
+        </span>
+
+        @if (ev.is_online) {
+
+          <span
+            class="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-600"
+          >
+            <i class="pi pi-video text-xs"></i>
+            Online event
+          </span>
+
+        }
+
+      </div>
+
+
+      <!-- Event information -->
+      <div
+        class="grid grid-cols-1 gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:grid-cols-2"
+      >
+
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm"
+          >
+            <i class="pi pi-map-marker"></i>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Location
+            </p>
+
+            <p class="mt-1 text-sm font-semibold text-slate-700">
+              {{ ev.lieux }}
+            </p>
+          </div>
+        </div>
+
+
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm"
+          >
+            <i class="pi pi-calendar"></i>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Date
+            </p>
+
+            <p class="mt-1 text-sm font-semibold text-slate-700">
+              {{ ev.start_date | date:'mediumDate' }}
+            </p>
+          </div>
+        </div>
+
+
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm"
+          >
+            <i class="pi pi-clock"></i>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Time
+            </p>
+
+            <p class="mt-1 text-sm font-semibold text-slate-700">
+              {{ ev.start_date | date:'HH:mm' }}
+              –
+              {{ ev.end_date | date:'HH:mm' }}
+            </p>
+          </div>
+        </div>
+
+
+        <div class="flex items-start gap-3">
+          <div
+            class="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white text-primary shadow-sm"
+          >
+            <i class="pi pi-ticket"></i>
+          </div>
+
+          <div>
+            <p class="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              Price
+            </p>
+
+            @if (ev.is_free) {
+
+              <p class="mt-1 text-sm font-black text-emerald-600">
+                Free entrance
+              </p>
+
+            } @else {
+
+              <p class="mt-1 text-sm font-black text-slate-900">
+                {{ ev.min_price | number:'1.0-0' }} FCFA
+              </p>
+
+            }
+
+          </div>
+        </div>
+
+      </div>
+
+
+      <!-- Description -->
+      <div>
+        <h4 class="mb-2 text-sm font-black text-slate-900">
+          About this event
+        </h4>
+
+        <p class="whitespace-pre-line text-sm leading-7 text-slate-600">
+          {{ ev.description }}
+        </p>
+      </div>
+
+    </div>
+
+  }
+
+
+  <ng-template #footer>
+
+    <div class="flex w-full items-center justify-between gap-4 border-t border-slate-100 pt-4">
+
+      <div>
+
+        @if (selected()?.is_free) {
+
+          <span class="text-base font-black text-emerald-600">
+            Free entrance
+          </span>
+
+        } @else {
+
+          <div>
+            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              From
+            </span>
+
+            <span class="text-lg font-black text-slate-950">
+              {{ selected()?.min_price | number:'1.0-0' }}
+              <span class="text-xs font-bold text-slate-500">
+                FCFA
+              </span>
+            </span>
+          </div>
+
+        }
+
+      </div>
+
+
+      <div class="flex gap-2">
+
+        <button pButton label="Close" severity="secondary" text (onClick)="dialogVisible.set(false)">Close</button>
+
+        <button pButton label="Get ticket" icon="pi pi-ticket" [routerLink]="['/checkout', selected()?.id]">Reserver </button>
+
+      </div>
+
+    </div>
+
+  </ng-template>
+
+</p-dialog>
