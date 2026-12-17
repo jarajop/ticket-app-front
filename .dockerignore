@@ -1,0 +1,7 @@
+cat > .dockerignore << 'EOF'
+node_modules
+dist
+.angular
+.git
+*.log
+EOF
